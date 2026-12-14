@@ -1,0 +1,11 @@
+﻿{
+  "root": "oak",
+  "types": [
+    "Shop",
+    "Agency",
+    "SaaS",
+    "Local"
+  ],
+  "leader": "Service director",
+  "worker": "Support writer"
+}

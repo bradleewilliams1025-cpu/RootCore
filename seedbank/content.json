@@ -1,0 +1,8 @@
+﻿{
+  "root": "oak",
+  "types": [
+    "Content"
+  ],
+  "leader": "Editorial director",
+  "worker": "Content writer"
+}

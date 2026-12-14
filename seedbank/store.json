@@ -1,0 +1,8 @@
+﻿{
+  "root": "forge",
+  "types": [
+    "Shop"
+  ],
+  "leader": "Commerce director",
+  "worker": "Merchandiser"
+}

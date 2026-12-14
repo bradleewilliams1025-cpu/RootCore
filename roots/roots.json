@@ -1,0 +1,14 @@
+{
+  "titan": {"name": "Titan", "role": "CEO", "colour": "#E2B75A", "awake": true,
+    "words": {"loading": "Rising…", "waiting": "Holding court…", "reading": "Surveying the land…", "thinking": "Weighing the realm…",
+              "working": "Charting the course…", "done": "Decreed.", "idle": "Watching over the realm."}},
+  "oak": {"name": "Oak", "role": "COO", "colour": "#4FA66A", "awake": false,
+    "words": {"loading": "Taking root…", "waiting": "Resting in the soil…", "reading": "Drawing water…", "thinking": "Reading the rings…",
+              "working": "Branching out…", "done": "Harvested.", "idle": "Asleep. Wakes in v0.2."}},
+  "forge": {"name": "Forge", "role": "CTO", "colour": "#3D9BD1", "awake": false,
+    "words": {"loading": "Stoking the fire…", "waiting": "Banking the coals…", "reading": "Inspecting the steel…", "thinking": "Heating the iron…",
+              "working": "Hammering…", "done": "Tempered.", "idle": "Asleep. Wakes in v0.2."}},
+  "sage": {"name": "Sage", "role": "CFO", "colour": "#9A72D8", "awake": false,
+    "words": {"loading": "Opening the ledger…", "waiting": "Closing the book…", "reading": "Counting…", "thinking": "Balancing the scales…",
+              "working": "Tallying…", "done": "Settled.", "idle": "Asleep. Wakes in v0.2."}}
+}

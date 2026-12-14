@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0a0d0c"><title>RootCore · Four Roots AI</title><link rel="icon" href="/tree.jpg">
+<style>
+:root{--bg:#0a0d0c;--card:#111614;--line:#26302c;--gold:#e2b75a;--ink:#ece6d6;--mute:#9e978a;--f:'Bahnschrift','Segoe UI',sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:radial-gradient(70% 50% at 0 0,#1c170b,transparent 60%),radial-gradient(60% 50% at 100% 100%,#0f1a14,transparent 60%),var(--bg);color:var(--ink);font:14px/1.5 'Segoe UI',sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 20px 28px;display:flex;flex-direction:column;min-height:100%}
+.gh{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.gh>img{width:56px;height:56px;border-radius:50%;border:2px solid var(--gold);box-shadow:0 0 30px #e2b75a66;animation:glow 4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 46px #e2b75aaa}}
+.wm{font:800 30px var(--f);letter-spacing:.34em;background:linear-gradient(180deg,#ffe496,#c99a3e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ws{font:700 10px var(--f);letter-spacing:.32em;color:var(--mute)}
+.pills{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap}.pills span{font-size:12px;padding:4px 11px;border-radius:99px;background:#18201c;color:#c9c1ae;border:1px solid var(--line)}
+.ok{color:#7ee2a8!important}.off{color:#9e978a!important}.warn{color:#f0c674!important}
+.gb{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.rc{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:14px;padding:13px 14px;position:relative;overflow:hidden;transition:.3s}
+.rc.busy{box-shadow:0 0 0 1px var(--c),0 10px 40px -12px var(--c)}
+.rc.asleep{opacity:.55}
+.rh{display:flex;justify-content:space-between;align-items:baseline}.rh b{font:800 19px var(--f);letter-spacing:.14em;color:var(--c)}.rh small{font:700 10px var(--f);color:var(--mute);letter-spacing:.22em}
+.rw{font-size:14px;color:#fff;margin:8px 0 6px;display:flex;align-items:center;gap:8px;min-height:22px}.rw.idle{color:#9fb5a8}
+.dots{display:inline-flex;gap:3px}.dots i{width:5px;height:5px;border-radius:50%;background:var(--c);animation:d 1.2s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes d{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.rc p{margin:0 0 8px;font-size:12px;color:var(--mute)}.pb{height:4px;border-radius:9px;background:#1d2421;overflow:hidden}.pb b{display:block;height:100%;width:0;background:var(--c);box-shadow:0 0 10px var(--c);transition:width .6s}
+.rc.busy .pb b{width:40%;animation:sweep 1.6s ease-in-out infinite}@keyframes sweep{0%{margin-left:-40%}100%{margin-left:100%}}
+.gc{display:grid;grid-template-columns:1.7fr 1fr;gap:12px;margin-top:12px;flex:1;min-height:420px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;display:flex;flex-direction:column}
+.panel>small{font:700 10px var(--f);letter-spacing:.24em;color:var(--mute);margin-bottom:8px}
+#log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px;max-height:58vh}
+.me{align-self:flex-end;max-width:78%;background:#1e2a24;border-radius:12px 12px 3px 12px;padding:8px 12px;white-space:pre-wrap}
+.ai{align-self:flex-start;max-width:88%;background:#1d1709;border:1px solid #3a2f17;border-radius:12px 12px 12px 3px;padding:8px 12px;white-space:pre-wrap}
+.ai strong{color:#fff}.ai b{color:var(--gold);margin-right:6px;font-family:var(--f);letter-spacing:.08em}
+.ai.live{opacity:.85}.ts{display:block;font-size:10.5px;color:#6f7a74;margin-top:3px}
+form{display:flex;gap:8px;margin-top:10px}
+input{flex:1;background:#0b0f0d;border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:11px 13px;font:inherit;outline:none}input:focus{border-color:var(--gold)}
+button{background:linear-gradient(180deg,#f0cd7a,#c99a3e);color:#0b0e0d;border:0;border-radius:10px;padding:0 18px;font:700 14px var(--f);letter-spacing:.08em;cursor:pointer}
+.side p{margin:2px 0 12px;font-size:13px;color:#c9c1ae}.side .row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #1d2421;font-size:13px}
+.foot{margin-top:14px;text-align:center;font:11px var(--f);letter-spacing:.3em;color:#5f5a51}
+@media(max-width:820px){.gb{grid-template-columns:1fr 1fr}.gc{grid-template-columns:1fr}.pills{margin-left:0}}
+body{background-attachment:fixed;overflow-wrap:anywhere}
+nav,.actions,.choices{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0;align-items:center}
+button,a{min-height:40px}button{padding:10px 16px}button.secondary,nav button{background:#19221e;color:#d3dbd5;border:1px solid var(--line)}
+nav button.active,.choices label:has(:checked){color:var(--gold);border-color:var(--gold);background:#241f14}
+button:hover{filter:brightness(1.18)}a,h1,h2,h3,summary{color:var(--gold);font-family:var(--f)}
+h1{font-size:clamp(26px,5vw,40px);margin:14px 0 5px;line-height:1.15}h2,h3{margin:12px 0}
+label{display:block;margin:10px 0;color:#ccc8bc}input,select,textarea{min-width:0;accent-color:var(--gold)}
+label input:not([type=checkbox]),select,textarea{display:block;width:100%;padding:11px;margin-top:5px;background:#0b0f0d;color:var(--ink);font:inherit;border:1px solid var(--line);border-radius:9px}
+input[type=color]{height:50px}input[type=checkbox]{width:17px;height:17px;vertical-align:middle}
+.choices label,details,article{border:1px solid var(--line);border-radius:12px;background:#0d120f;padding:12px;margin:0}
+summary{cursor:pointer;font-size:17px}article,details{margin:10px 0;white-space:normal}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
+#wizard{width:min(820px,100%);margin:auto;min-height:72vh;padding:clamp(16px,4vw,44px)}
+#fields{flex:1}progress{width:100%;accent-color:var(--gold);height:9px}
+.muted,small{color:#a2afa7}.branch{margin:9px 0 9px 12px;border-left:1px solid var(--line);padding-left:12px}
+.node{border-left:3px solid var(--c);padding:9px 13px;background:#171e1b;border-radius:6px;margin:6px 0}
+.node b{color:var(--c)}.node span{display:block;color:#c0ccc4;font-size:13px}
+#wizard .node{animation:grow .45s backwards}@keyframes grow{from{opacity:0;transform:translateY(9px)}}
+#notice{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#272216;color:#ffe496;padding:14px;border-radius:10px;z-index:2}
+#notice:empty,[hidden]{display:none!important}.panel,.gc>*{min-width:0}.result{white-space:pre-wrap}
+@media(max-width:520px){.wrap{padding:12px}.wm{font-size:22px}.rh{display:block}.rh small{display:block}.gb{gap:7px}.rc{padding:10px}.branch{padding-left:6px;margin-left:5px}}
+nav{position:sticky;top:0;z-index:2;background:#0a0d0cf5;padding:9px 0}
+nav button{padding:9px 12px}
+.node{background:linear-gradient(100deg,#1d2822,#101613)}
+.node span{margin-top:4px}
+#timeline{max-height:210px;overflow:auto}
+#timeline div{border-left:2px solid var(--gold);padding:5px 10px;margin:5px 0}
+#fields details{padding:14px}
+label:has(input:checked){color:var(--gold)}
+@media(max-width:720px){nav{flex-wrap:nowrap;overflow:auto}nav button{flex-shrink:0}}
+</style></head><body><div class="wrap">
+<div class="gh"><img src="/tree.jpg" alt=""><div><div class="wm">ROOTCORE</div><div class="ws">FOUR ROOTS AI · GATEWAY · <span id="ver"></span></div></div>
+ <div class="pills" id="pills"></div></div>
+<nav hidden></nav><main id="other" hidden></main>
+<section id="wizard" class="panel" hidden></section><div id="notice" role="status"></div>
+<section id="home" hidden><div class="gb" id="roots"></div>
+<div class="gc">
+ <div class="panel"><small>TALK TO TITAN</small><div id="log"></div>
+  <form id="f"><input id="q" placeholder="Give Titan a goal…" autocomplete="off"><button>SEND</button></form></div>
+ <div class="panel side"><small>MODELS</small><div id="models"></div>
+  <small style="margin-top:10px">APPROVALS</small><p><span id="pending"></span> External actions stay in review.</p>
+  <small>ROOTWORKS</small><div id="works"></div><h3>Live activity</h3><div id="timeline"></div></div>
+</div>
+</section><div class="foot">FOUR ROOTS. ONE VISION. ONE LEGACY.</div></div>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let lastMsg=-1, st=null; const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+async function tick(){
+  try{st=await (await fetch('/api/status')).json()}catch(e){$('#pills').innerHTML='<span class="warn">● Gateway not answering</span>';return}
+  $('#ver').textContent='v'+st.version;
+  const m=st.models;
+  $('#pills').innerHTML=`<span class="${m.local.up?'ok':'off'}">● Local model ${m.local.up?'awake':'sleeping'}</span><span class="${m.chatgpt.connected?'ok':'off'}">${m.chatgpt.connected?'● ChatGPT connected':'○ ChatGPT not connected'}</span><span>Queue ${st.queue}</span><span>Memory ${st.memory}</span>`;
+  $('#roots').innerHTML=Object.entries(st.roots).map(([k,r])=>{
+    const busy=!['idle','done'].includes(r.state);
+    return `<div class="rc ${busy?'busy':''} ${r.awake?'':'asleep'}" style="--c:${r.colour}"><div class="rh"><b>${r.name.toUpperCase()}</b><small>${r.role}</small></div>
+    <div class="rw ${busy?'':'idle'}">${busy?'<span class="dots"><i></i><i></i><i></i></span>':(r.state=='done'?'✓':'●')} ${esc(r.word)}</div>
+    <p>${r.awake?(busy?'On job '+r.job+' · '+r.for+'s':(r.state=='done'?'Just finished':'Ready for a goal')):'Planned for v0.2'}</p><div class="pb"><b style="${r.state=='done'?'width:100%':''}"></b></div></div>`}).join('');
+  $('#models').innerHTML=['main','backup'].map(k=>'<div class="row">'+k+'<b>'+esc(st.profile?.[k]||(k==='backup'?'None':st.profile?.enabled?.length?'Local discovery':'Offline template'))+'</b></div>').join('');
+  $('#roots').style.gridTemplateColumns=st.profile.simple?'1fr':'';
+  $('#pending').textContent=(st.pending||0)+' waiting.';
+  $('#works').innerHTML=`<div class="row"><span>Jobs waiting</span><span>${st.queue}</span></div><div class="row"><span>Jobs done</span><span>${st.jobs_done}</span></div><div class="row"><span>Heavy jobs at once</span><span>1</span></div>`;
+  const msgs=await (await fetch('/api/messages')).json();
+  const sig=msgs.length?msgs[msgs.length-1].id:0, t=st.roots.titan, busy=!['idle','done'].includes(t.state);
+  if(sig!==lastMsg||busy||$('#log').dataset.busy==='1'){
+    $('#log').innerHTML=msgs.map(x=>x.who==='owner'?`<div class="me">${esc(x.text)}<span class="ts">${x.ts.slice(11,16)}</span></div>`:`<div class="ai"><b>${esc(st.team.find(t=>t.id===x.root)?.name||x.root)}</b>${md(x.text)}<div class="actions"><button onclick="rate(${x.job},1)">👍</button><button onclick="rate(${x.job},-1)">👎</button></div><span class="ts">${x.ts.slice(11,16)}</span></div>`).join('')
+      +(busy?`<div class="ai live"><b>TITAN</b><span class="dots" style="--c:#e2b75a"><i></i><i></i><i></i></span> ${esc(t.word)}</div>`:'')
+      +(!msgs.length&&!busy?'<div class="ai"><b>TITAN</b>Rising… I\'m Titan, the CEO root. Give me a goal for the company and I\'ll turn it into a plan.</div>':'');
+    $('#log').scrollTop=1e9; lastMsg=sig; $('#log').dataset.busy=busy?'1':'0';
+  }
+}
+$('#f').onsubmit=async e=>{e.preventDefault();const text=$('#q').value.trim();if(!text)return;$('#q').value='';
+  await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json','X-RootCore':'1'},body:JSON.stringify({text})});tick()};
+</script><script src="/roots.js" onerror="document.querySelector('#home').hidden=false;tick();setInterval(tick,1800)"></script></body></html>

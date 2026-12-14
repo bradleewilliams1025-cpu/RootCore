@@ -1,0 +1,221 @@
+﻿[
+  {
+    "name": "Buffer",
+    "fields": [
+      "Token"
+    ],
+    "test": "https://api.bufferapp.com/1/user.json",
+    "docs": "https://buffer.com/developers",
+    "read": true
+  },
+  {
+    "name": "Shopify",
+    "fields": [
+      "Store",
+      "Access token"
+    ],
+    "test": "https://admin.shopify.com",
+    "docs": "https://shopify.dev",
+    "read": false
+  },
+  {
+    "name": "WooCommerce",
+    "fields": [
+      "Store URL",
+      "Consumer key",
+      "Consumer secret"
+    ],
+    "test": "https://woocommerce.com",
+    "docs": "https://developer.woocommerce.com",
+    "read": false
+  },
+  {
+    "name": "Etsy",
+    "fields": [
+      "App key",
+      "Token"
+    ],
+    "test": "https://openapi.etsy.com/v3/application/openapi-ping",
+    "docs": "https://developers.etsy.com",
+    "read": false
+  },
+  {
+    "name": "CJ Dropshipping",
+    "fields": [
+      "Access token"
+    ],
+    "test": "https://developers.cjdropshipping.com",
+    "docs": "https://developers.cjdropshipping.com",
+    "read": false
+  },
+  {
+    "name": "Stripe (read-only)",
+    "fields": [
+      "Restricted key"
+    ],
+    "test": "https://api.stripe.com/v1/balance",
+    "docs": "https://docs.stripe.com",
+    "read": true
+  },
+  {
+    "name": "Gmail/SMTP",
+    "fields": [
+      "Host",
+      "Port",
+      "Email",
+      "App password"
+    ],
+    "test": "https://support.google.com",
+    "docs": "https://support.google.com/mail",
+    "read": false
+  },
+  {
+    "name": "Google Drive",
+    "fields": [
+      "Token"
+    ],
+    "test": "https://www.googleapis.com/drive/v3/about?fields=user",
+    "docs": "https://developers.google.com/drive",
+    "read": true
+  },
+  {
+    "name": "Notion",
+    "fields": [
+      "Token"
+    ],
+    "test": "https://api.notion.com/v1/users/me",
+    "docs": "https://developers.notion.com",
+    "read": true
+  },
+  {
+    "name": "Slack",
+    "fields": [
+      "Token"
+    ],
+    "test": "https://slack.com/api/auth.test",
+    "docs": "https://api.slack.com",
+    "read": true
+  },
+  {
+    "name": "Discord",
+    "fields": [
+      "Bot token"
+    ],
+    "test": "https://discord.com/api/v10/users/@me",
+    "docs": "https://discord.com/developers/docs",
+    "read": true
+  },
+  {
+    "name": "Telegram",
+    "fields": [
+      "Bot token"
+    ],
+    "test": "https://api.telegram.org",
+    "docs": "https://core.telegram.org/bots/api",
+    "read": false
+  },
+  {
+    "name": "WhatsApp Business",
+    "fields": [
+      "Phone ID",
+      "Token"
+    ],
+    "test": "https://graph.facebook.com/me",
+    "docs": "https://developers.facebook.com/docs/whatsapp",
+    "read": true
+  },
+  {
+    "name": "Airtable",
+    "fields": [
+      "Token"
+    ],
+    "test": "https://api.airtable.com/v0/meta/whoami",
+    "docs": "https://airtable.com/developers",
+    "read": true
+  },
+  {
+    "name": "GitHub",
+    "fields": [
+      "Token"
+    ],
+    "test": "https://api.github.com/user",
+    "docs": "https://docs.github.com",
+    "read": true
+  },
+  {
+    "name": "Cloudflare R2/S3",
+    "fields": [
+      "Endpoint",
+      "Bucket",
+      "Access key",
+      "Secret key"
+    ],
+    "test": "https://developers.cloudflare.com",
+    "docs": "https://developers.cloudflare.com/r2",
+    "read": false
+  },
+  {
+    "name": "YouTube Data API",
+    "fields": [
+      "Token"
+    ],
+    "test": "https://www.googleapis.com/youtube/v3/channels?part=id&mine=true",
+    "docs": "https://developers.google.com/youtube",
+    "read": true
+  },
+  {
+    "name": "Meta Graph",
+    "fields": [
+      "Token"
+    ],
+    "test": "https://graph.facebook.com/me",
+    "docs": "https://developers.facebook.com/docs/graph-api",
+    "read": true
+  },
+  {
+    "name": "TikTok",
+    "fields": [
+      "Token"
+    ],
+    "test": "https://open.tiktokapis.com/v2/user/info/?fields=open_id",
+    "docs": "https://developers.tiktok.com",
+    "read": true
+  },
+  {
+    "name": "n8n webhook",
+    "fields": [
+      "Webhook URL"
+    ],
+    "test": "https://docs.n8n.io",
+    "docs": "https://docs.n8n.io",
+    "read": false
+  },
+  {
+    "name": "Zapier webhook",
+    "fields": [
+      "Webhook URL"
+    ],
+    "test": "https://help.zapier.com",
+    "docs": "https://help.zapier.com",
+    "read": false
+  },
+  {
+    "name": "Generic REST/webhook",
+    "fields": [
+      "URL",
+      "Optional token"
+    ],
+    "test": "https://developer.mozilla.org",
+    "docs": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
+    "read": false
+  },
+  {
+    "name": "MCP server (stdio/http)",
+    "fields": [
+      "Command or URL"
+    ],
+    "test": "https://modelcontextprotocol.io",
+    "docs": "https://modelcontextprotocol.io",
+    "read": false
+  }
+]

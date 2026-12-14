@@ -1,0 +1,152 @@
+﻿{
+  "steps": [
+    "Welcome",
+    "What are you building?",
+    "Units",
+    "Brains",
+    "How do you want to talk to your team?",
+    "Connections",
+    "Workforce",
+    "Approvals and safety",
+    "Build my team",
+    "Done"
+  ],
+  "shape": "One company doing many things, several brands, an agency with clients, a solo creator, or a shop?",
+  "shapes": {
+    "Company": [
+      "project",
+      "Other"
+    ],
+    "Several brands": [
+      "brand",
+      "Content"
+    ],
+    "Agency": [
+      "client",
+      "Agency"
+    ],
+    "Solo creator": [
+      "channel",
+      "Personal"
+    ],
+    "Shop": [
+      "product",
+      "Shop"
+    ]
+  },
+  "units": [
+    "brand",
+    "product",
+    "client",
+    "department",
+    "location",
+    "project",
+    "team",
+    "channel",
+    "custom"
+  ],
+  "identity": {
+    "company": "Company name",
+    "owner": "What should Titan call you?"
+  },
+  "goal": "Your first goal",
+  "unit": {
+    "type": "Unit type",
+    "name": "Name",
+    "niche": "Focus",
+    "colour": "Colour",
+    "tone": "Tone of voice",
+    "lead": "Lead name (optional)",
+    "platforms": "Platforms",
+    "posts": "Posts per day",
+    "auto": "Auto-approve internal work (%)"
+  },
+  "work": {
+    "schedule": "Background workers",
+    "from": "Quiet from",
+    "until": "Until",
+    "heavy": "Maximum heavy jobs",
+    "silent": "Silent mode"
+  },
+  "safety": {
+    "posting": "Posting",
+    "emailing": "Emailing",
+    "spending": "Spending",
+    "deleting": "Deleting",
+    "growth": "RootGrowth · try Seeds in up to 30% of jobs"
+  },
+  "channels": {
+    "telegram": [
+      "Telegram",
+      "Create a bot with BotFather and message it privately. Use your numeric user ID as both destination and owner.",
+      "Token",
+      "Chat"
+    ],
+    "discord": [
+      "Discord",
+      "Enable message content and use a private bot DM.",
+      "Token",
+      "Channel"
+    ],
+    "slack": [
+      "Slack",
+      "Give the bot history and chat scopes in a private DM.",
+      "Token",
+      "Channel"
+    ],
+    "whatsapp": [
+      "WhatsApp Business",
+      "Use a verified Cloud API relay to forward signed events.",
+      "Token",
+      "Phone ID",
+      "Destination",
+      "Relay key"
+    ],
+    "teams": [
+      "Microsoft Teams",
+      "Use a Bot Framework relay with a private conversation.",
+      "Relay URL",
+      "Relay key",
+      "Destination"
+    ],
+    "signal": [
+      "Signal",
+      "Connect the local signal-cli JSON RPC daemon on port 8080.",
+      "Account",
+      "Destination"
+    ],
+    "matrix": [
+      "Matrix",
+      "Use a private unencrypted room and a dedicated bot.",
+      "Homeserver",
+      "Token",
+      "Room",
+      "Bot ID"
+    ],
+    "email": [
+      "Email inbox",
+      "Use a dedicated IMAP/SMTP account with an app password.",
+      "IMAP host",
+      "SMTP host",
+      "Email",
+      "Password",
+      "Destination"
+    ],
+    "sms": [
+      "SMS · Twilio",
+      "Enter numbers in international format.",
+      "SID",
+      "Token",
+      "From",
+      "Destination"
+    ],
+    "web": [
+      "RootCore web chat",
+      "Use the local dashboard. Remote access uses the gateway token."
+    ],
+    "pwa": [
+      "Phone web app",
+      "Open over trusted HTTPS and choose Install or Add to Home Screen."
+    ]
+  }
+}

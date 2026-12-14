@@ -1,0 +1,12 @@
+﻿{
+  "root": "sage",
+  "types": [
+    "Shop",
+    "Agency",
+    "Local",
+    "SaaS",
+    "Content"
+  ],
+  "leader": "Controller",
+  "worker": "Budget analyst"
+}

@@ -1,0 +1,8 @@
+﻿{
+  "root": "forge",
+  "types": [
+    "*"
+  ],
+  "leader": "Research director",
+  "worker": "Analyst"
+}

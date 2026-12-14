@@ -1,0 +1,10 @@
+﻿{
+  "root": "oak",
+  "types": [
+    "Agency",
+    "Local",
+    "Content"
+  ],
+  "leader": "Growth director",
+  "worker": "Outreach writer"
+}
