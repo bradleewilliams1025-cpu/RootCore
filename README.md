@@ -1,3 +1,5 @@
+Built by a one-person business that runs five brands, an online shop, an app and outreach with **100+ AI workers on one home PC**. RootCore is everything we learned, packaged so you can grow the same thing.
+
 <div align="center">
 <img src="assets/emblem.png" width="128" alt="Four Roots tree">
 <h1>ROOTCORE</h1>
@@ -8,11 +10,12 @@
 ![Version](https://img.shields.io/badge/0.3.0-alpha-e2b75a)
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3D9BD1)
 ![Dependencies](https://img.shields.io/badge/dependencies-none-4FA66A)
+[![Proven · 120 offline workers](https://img.shields.io/badge/Proven-120_offline-4FA66A)](docs/proof-full-company.md)
 ![Data](https://img.shields.io/badge/local-first-9A72D8)
 
-**Start with one agent on your computer and grow a company around the work you do.**
+**Roadmap vision** · Plant one agent. Grow a full company of 100+ workers.
 
-[Try it in 60 seconds](#try-it-in-60-seconds) · [Meet the roots](#the-four-roots) · [Check compatibility](#connect-everything)
+[Try it in 60 seconds](#try-it-in-60-seconds) · [Meet the roots](#meet-the-four-roots) · [Check compatibility](#connect-everything)
 
 <img src="assets/home.png" width="900" alt="Home with the four leads, Titan chat and activity">
 <img src="assets/splash.png" width="45%" alt="Terminal splash rendered from splash.py"> <img src="assets/welcome.png" width="45%" alt="Start simple with an optional name, goal and brain">
@@ -36,8 +39,19 @@ Choose **Browser** or press Enter for **Terminal**. Both offer the same paths.
 
 1. **Start simple** is the default. Skip your name if you like. Try “Plan my first weekend market.” Review the suggested brain, then open Titan chat. Detection checks the first model reported by each local backend and a signed-in Codex CLI. Local models come first, ranked by size labels and a rough RAM estimate. Choose offline for a fixed planning template.
 2. **Build my company** walks through business shape, units, leads, brains, channels, connections, work hours and permissions. Review the tree before building. Setup saves your progress.
+3. **Full company** creates a complete offline roster. Each of the four executives has six departments. Each department has a lead and five specialists. Their schedules start off. Select **Team** to explore them.
+
+From a project folder, use `rootcore grow --full` with the Windows launcher or `python3 rootcore.py grow --full` on Unix. Finish any saved setup draft first. On an existing profile this rebuilds the roster, retaining units, saved brain settings and previously enabled Full company schedules. Take a backup before switching modes.
 
 Return to [Home](http://127.0.0.1:8800/) for chat. In **Settings → Setup** revisit any step. To expand a small team, open Welcome, uncheck the small-team option and finish the company preview. Use one gateway per folder and stop older versions before upgrading.
+
+### Explore the company
+
+**[Proven on the light schedule](docs/proof-full-company.md)** · 120 workers each completed one offline job during a ten-minute Windows run. One heavy job ran at a time. Peak process memory was 32.81 MiB. A separate accelerated test built up a backlog. See the report for the limits.
+
+![Full company org chart with four roots and 24 departments](assets/full-company.png)
+
+Search by role, name or skill. Group by executive, department or status. Expand Strategy and try **@Strategy Scout Research a weekend market** in Home. A direct request wakes a dormant worker for one job. The schedule stays off. To run recurring work, choose **Enable** for one worker or **Enable shown** for a filtered group. Check the count and model costs first. The default light template runs every 12 hours outside quiet hours. A configured company cadence overrides it.
 
 ## Why grow a team?
 
@@ -51,14 +65,17 @@ Return to [Home](http://127.0.0.1:8800/) for chat. In **Settings → Setup** rev
 | Owner approvals | Review hires, writes and external tool requests. Enabling channels authorises polling and replies. |
 | One-minute start | One goal, an optional name and a brain choice get you to Titan. |
 
-## The Four Roots
+## Meet the Four Roots
 
-| Root | Responsibility | Departments in company setup |
-|---|---|---|
-| 🟡 Titan · CEO | Turns goals into decisions and proposes hires | Executive coordination across all leads |
-| 🟢 Oak · COO | Coordinates delivery and customer work | Units, Content, Outreach, Support |
-| 🔵 Forge · CTO | Investigates problems and plans technical work | Research, Store |
-| 🟣 Sage · CFO | Reviews budgets and assumptions | Finance |
+| ![Titan](assets/roots/titan.jpg) | ![Oak](assets/roots/oak.jpg) | ![Forge](assets/roots/forge.jpg) | ![Sage](assets/roots/sage.jpg) |
+|:---:|:---:|:---:|:---:|
+| **Titan · CEO** | **Oak · COO** | **Forge · CTO** | **Sage · CFO** |
+| 🟡 Gold | 🟢 Green | 🔵 Blue | 🟣 Purple |
+| Decisive. Turns a vague goal into the next decision. | Steady. Keeps promises, people and delivery in sync. | Curious. Tests an idea before committing to a design. | Precise. Asks what a plan costs and what could go wrong. |
+| “Charting the course…” | “Branching out…” | “Hammering…” | “Tallying…” |
+| Strategy, Partnerships, Product, Governance, Innovation, Communications | Content, Outreach, Support, People, Logistics, Quality | Store, Research, Engineering, Infrastructure, Data, Design | Finance, Accounting, Procurement, Pricing, Forecasting, Risk |
+
+*Character art made with AI for Four Roots*
 
 Each root has its own words while a job moves through the queue.
 
@@ -111,6 +128,15 @@ Tell Titan **“I need someone for my shop.”** Open **Approvals** and review t
 
 ## Add a ring every season
 
+![Roadmap from Seed to Forest](assets/growth/seed-to-forest.svg)
+
+### RootGrowth
+
+![Animated cycle of seed trials, ratings, pruning, grafting and lessons](assets/growth/growth-cycle-animated.svg)
+
+[View the static cycle](assets/growth/growth-cycle.svg)
+
+
 Enable RootGrowth in setup to try **Seeds** on up to 30% of an agent’s jobs. **Grafting** combines settings from strong recipes. **Pruning** retires weaker experiments. **Seasons** track lineage. Each **Growth Ring** records a job and its reflection. Completion, owner ratings (double weight), reviews and tool outcomes influence fitness. Locked genes such as permissions and unit guidance stay outside the recipe.
 
 | Example season | Market launch recipe | Owner feedback |
@@ -120,6 +146,12 @@ Enable RootGrowth in setup to try **Seeds** on up to 30% of an agent’s jobs. *
 | 3 | A graft keeps the checklist and tries opening with constraints | Review the result before keeping the procedure |
 
 This example illustrates possible trials. Variations are sampled and feedback scores them.
+
+![Illustrative growth rings showing three lessons](assets/growth/growth-rings.svg)
+
+The seven parts below support the cycle. RootWorks runs the job, RootMind stores context and RootGuard keeps permission decisions with the owner.
+
+![Root system with seven labelled parts](assets/growth/root-system.svg)
 
 ## Connect everything
 
@@ -153,6 +185,14 @@ Use an owner allowlist and private conversations. An approved greeting sends rea
 ## Roadmap
 
 **Seed 0.1** gateway and splash → **Roots 0.2** team builder → **Trunk 0.3** simple setup, approvals and learning → **Branches** live integration testing → **Canopy** recovery and isolation → **Forest 1.0** stable release after cross-platform validation.
+
+### The Canopy
+
+**Living company map: the concept design for RootMap**
+
+![Concept artwork for the proposed living company map](assets/canopy-map.jpg)
+
+The roadmap brings live workload, approvals and department health into one view. The shipped Team tab is shown above. Version tags beyond Trunk are proposed milestones.
 
 ## Honest alpha
 

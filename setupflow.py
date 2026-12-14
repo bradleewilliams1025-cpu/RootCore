@@ -13,6 +13,7 @@ def fields(raw,step,found):
     shape=p['shape']
     default=q['shapes'][shape][0]
     if step==0:
+        add('full','Full company · 24 departments, 120 workers (new schedules off)','check')
         if p['simple']:
             add('simple','Keep a small team with Titan and approved hires (uncheck to build my company)','check')
         add('shape',q['shape'],'select',list(q['shapes']))

@@ -139,12 +139,89 @@ async function rate(job,rating){await api('rate',{job,rating});notify('Feedback 
 async function queueRead(i){await api('draft',{action:'read',detail:rows[i].key});show('Approvals')}
 async function decide(id,approve){await api('decision',{id,approve});await tick();refresh()}
 async function draft(){await api('draft',{action:$('#action').value,detail:$('#detail').value});$('#detail').value='';refresh()}
+const opened=new Set()
+let orgSignature='',shownWorkers=[]
+function teamPanel(){
+  const count=st.team.filter(x=>x.kind==='worker').length
+  return `<div class="actions"><input type="search" aria-label="Search team" id="findTeam" placeholder="Name, role, skill or department" oninput="drawTeam()">
+    <select id="groupTeam" aria-label="Group team" onchange="drawTeam()" style="width:auto"><option value="root">By root</option><option value="department">By department</option><option value="state">By status</option></select>
+    <button class="secondary" onclick="expandTeam(true)">Expand all</button><button class="secondary" onclick="expandTeam(false)">Collapse all</button></div>
+    ${count?'<div class="actions"><span id="totals"></span><button onclick="switchTeam(true)">Enable shown</button><button class="secondary" onclick="switchTeam(false)">Pause shown</button></div><p>Schedules start on the next eligible tick. Dormant workers still answer @Name requests.</p>':''}`
+}
+function expandTeam(open){
+  document.querySelectorAll('#list details').forEach(el=>{el.open=open;rememberGroup(el)})
+}
+function rememberGroup(el){
+  if(el.open)opened.add(el.dataset.key);else opened.delete(el.dataset.key)
+}
+async function switchTeam(enabled,id){
+  const workers=id?[id]:shownWorkers
+  if(!workers.length)return
+  if(enabled&&!confirm('Enable recurring jobs for '+workers.length+' workers? Configured brains may incur costs.'))return
+  await api('workers',{workers,enabled})
+  await tick()
+  drawTeam()
+}
+function drawTeam(){
+  if(tab!=='Team'||!$('#findTeam'))return
+  const mode=$('#groupTeam').value,q=$('#findTeam').value.trim().toLowerCase()
+  const team=st.team,index=new Map(team.map(x=>[x.id,x]))
+  const status=x=>!['idle','done'].includes(x.state)?x.state:x.state==='done'?'done':x.enabled===false?'dormant':'ready'
+  const matches=x=>[x.name,x.role,x.unit,x.root,index.get(x.parent)?.name,...(x.skills||[])].join(' ').toLowerCase().includes(q)
+  const people=team.filter(matches)
+  shownWorkers=people.filter(x=>x.kind==='worker').map(x=>x.id)
+  const departments=team.filter(x=>x.kind==='department')
+  if($('#totals'))$('#totals').textContent=departments.length+' departments · '+shownWorkers.length+(shownWorkers.length===1?' worker':' workers')+' shown · '+team.filter(x=>x.enabled).length+' scheduled'
+  const sig=JSON.stringify([mode,q,team.map(x=>[x.id,x.name,x.role,x.word,x.enabled,x.state,x.unit])])
+  if(sig===orgSignature)return
+  orgSignature=sig
+  const dot=x=>`<i class="signal ${status(x)}" title="${status(x)}"></i>`
+  function item(x){
+    return `<div class="person" style="--c:${x.colour}"><div>${dot(x)}<b>${esc(x.name)}</b><br><small>${esc(x.role)} · ${esc(x.word)}</small></div>
+      ${x.kind==='worker'?`<button class="secondary" onclick="switchTeam(${!x.enabled},'${x.id}')">${x.enabled?'Pause':'Enable'}</button>`:''}</div>`
+  }
+  function branch(x,children){
+    const key=mode+'-'+x.id
+    const active=children.filter(r=>!['idle','done'].includes(r.state)).length
+    return `<details data-key="${key}" ontoggle="rememberGroup(this)" ${opened.has(key)||q?'open':''}>
+      <summary>${dot(x)}${esc(x.name)} <small>${children.length} people${active?' · '+active+' active':''}</small></summary>
+      ${item(x)}${children.map(item).join('')}</details>`
+  }
+  function group(key,children){
+    if(!children.length)return ''
+    const tag=mode+'-members-'+key
+    return `<details data-key="${tag}" ontoggle="rememberGroup(this)" ${opened.has(tag)||q?'open':''}><summary>Members · ${children.length}</summary>${children.map(item).join('')}</details>`
+  }
+  const groups=new Map()
+  for(const x of people){
+    const k=mode==='state'?status(x):mode==='root'?x.root:x.kind==='worker'?x.parent:x.kind==='department'?x.id:'leadership'
+    if(!groups.has(k))groups.set(k,[])
+    groups.get(k).push(x)
+  }
+  const html=[...groups].map(([key,rows])=>{
+    const root=mode==='root'?index.get(key):null
+    const title=root?root.name:key[0].toUpperCase()+key.slice(1)
+    const color=root?.colour||index.get(key)?.colour||'#e2b75a'
+    const portrait=root?`<img class="portrait" src="/assets/roots/${key}.jpg" alt="">`:''
+    const children=rows.filter(x=>x!==root)
+    const entries=mode==='root'?team.filter(x=>x.kind==='department'&&x.root===key&&(rows.includes(x)||rows.some(y=>y.parent===x.id))):[]
+    const heading=root?dot(root)+esc(title)+' · '+root.role:esc(title)
+    return `<section class="org" style="--c:${color}"><header>${portrait}<div><b>${heading}</b><br><small>${entries.length?entries.length+' departments · ':''}${rows.length} people</small></div></header>
+      ${entries.map(x=>branch(x,children.filter(y=>y.parent===x.id))).join('')}
+      ${entries.length?children.filter(x=>!x.kind).map(item).join(''):group(key,children)}</section>`
+  }).join('')
+  $('#list').innerHTML=`<div class="orgGrid">${html||'<p>No matches.</p>'}</div>`
+}
+
 async function refresh(){
   const current=tab
   if(current==='Home'||current==='Team'||current==='Jobs'){
     const events=await api('trace')
     $('#timeline').innerHTML=events.slice(0,8).map(x=>`<div><small>#${x.job} · ${esc(x.agent)} / ${esc(x.phase)}</small><br>${esc(x.detail)}</div>`).join('')
-    if(current==='Team'&&tab===current)$('#list').innerHTML=chart(st.team)
+    if(current==='Team'&&tab===current){
+      if(st.profile.full)drawTeam()
+      else $('#list').innerHTML=chart(st.team)
+    }
     if(current==='Jobs'&&tab===current)$('#logbook').innerHTML=events.map(x=>'<p>#'+x.job+' · '+esc(x.agent+' '+x.phase+' · '+x.detail)+'</p>').join('')
   }
   if(current==='Approvals'||current==='Jobs'){
@@ -178,6 +255,7 @@ async function show(name){
   other.hidden=name==='Home'
   const profile=st.profile
   let body=''
+  if(name==='Team'&&profile.full){orgSignature='';body=teamPanel()}
   if(name==='Units')body='<div class="grid">'+profile.units.map(x=>`<article style="border-top:3px solid ${x.colour}"><small>${esc(x.type)}</small><h2>${esc(x.name)}</h2>${esc(x.niche)} · ${esc(x.tone)}<p>${esc(x.platforms.join(', '))}</p>${x.posts} posts/day · ${x.auto}% auto-approve</article>`).join('')+'</div><a href="/setup?step=2">Edit units</a>'
   if(name==='Connections'){rows=await api('fields',{profile,step:5});body=rows.map(field).join('')}
   if(name==='Skills'){
@@ -186,7 +264,9 @@ async function show(name){
   }
   if(name==='Growth'){
     const r=await api('growth')
-    body='<h2>RootGrowth</h2><p>Every season it grows a new ring.</p><div class="grid">'+r.recipes.map(x=>`<article><small>Season ${x.season} · #${x.id} · ${x.pruned?'Pruned':x.seed?'Seed':'Branch'}</small><h3>${esc(x.agent)} · fitness ${x.fitness}</h3>Grafted from ${esc(x.parents||'original')} · ${x.uses} jobs<p>${esc(x.genes)}</p></article>`).join('')+'</div><h2>Growth Rings</h2>'+r.rings.map(x=>`<article>#${x.job} · ${esc(x.agent)} · rating ${x.rating}<p>${esc(x.reflection)}</p></article>`).join('')
+    const artwork=['seed-to-forest','growth-cycle-animated','growth-rings','root-system'].map(k=>
+      '<a href="/assets/growth/'+k+'.svg"><img loading="lazy" alt="'+k.replaceAll('-',' ')+'" src="/assets/growth/'+k+'.svg"></a>').join('')
+    body='<h2>RootGrowth</h2><p>Every season it grows a new ring. Illustrations show examples and roadmap stages.</p><div class="art">'+artwork+'</div><a href="/assets/growth/growth-cycle.svg">Static season cycle</a><div class="grid">'+r.recipes.map(x=>`<article><small>Season ${x.season} · #${x.id} · ${x.pruned?'Pruned':x.seed?'Seed':'Branch'}</small><h3>${esc(x.agent)} · fitness ${x.fitness}</h3>Grafted from ${esc(x.parents||'original')} · ${x.uses} jobs<p>${esc(x.genes)}</p></article>`).join('')+'</div><h2>Growth Rings</h2>'+r.rings.map(x=>`<article>#${x.job} · ${esc(x.agent)} · rating ${x.rating}<p>${esc(x.reflection)}</p></article>`).join('')
   }
   if(name==='Memory'){
     const items=await api('memory')
@@ -213,7 +293,9 @@ async function welcome(){
     <h1>What shall we grow?</h1>
     <p>I'm Titan. Start with me today and add teammates as you need them.</p>
     <div class="actions"><button id="solo" aria-pressed="true">Start simple · Recommended</button>
-    <button class="secondary" id="full">Build my company →</button></div>
+    <button class="secondary" id="full">Build my company →</button>
+    <button class="secondary" id="company">Full company</button></div>
+    <small>Full company starts offline with 24 departments and 120 dormant workers.</small>
     <p>Company setup includes units, leads, channels and schedules. You can switch later in Settings.</p>
     <form id="seed" style="display:block">
     <label>Your name (optional)<input id="owner" maxlength="120" autocomplete="given-name"></label>
@@ -223,6 +305,11 @@ async function welcome(){
     <button id="begin" disabled>Talk to Titan →</button></form>`
   $('#solo').onclick=()=>$('#goal').focus()
   $('#full').onclick=()=>render()
+  $('#company').onclick=async()=>{
+    w.querySelectorAll('button').forEach(b=>b.disabled=true)
+    try{await api('grow',{full:true});location.assign('/#team')}
+    finally{w.querySelectorAll('button').forEach(b=>b.disabled=false)}
+  }
   $('#seed').onsubmit=async e=>{
     e.preventDefault()
     if(!$('#goal').value.trim())return notify('Add a goal to start')
@@ -248,7 +335,8 @@ async function start(){
     if(cfg.fresh)await welcome();else await render()
   }else{
     await tick()
-    show('Home');$('#q').focus()
+    const initial=location.hash==='#team'?'Team':location.hash==='#growth'?'Growth':'Home'
+    show(initial);if(initial==='Home')$('#q').focus()
     setInterval(async()=>{await tick();refresh()},2000)
   }
   if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js')

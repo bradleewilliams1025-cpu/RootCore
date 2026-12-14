@@ -67,6 +67,19 @@ nav button{padding:9px 12px}
 #fields details{padding:14px}
 label:has(input:checked){color:var(--gold)}
 @media(max-width:720px){nav{flex-wrap:nowrap;overflow:auto}nav button{flex-shrink:0}}
+.orgGrid,.art{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px}
+.art{grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));align-items:center}
+.art img{width:100%;border-radius:16px}
+.org{background:linear-gradient(155deg,#18211e,#0c100f);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:18px;padding:14px;min-width:0}
+.org header,.person,.rh{display:flex;align-items:center;gap:10px}
+.org header{margin:4px 0 18px}.org header b{font-size:19px;color:var(--c)}
+.org summary{font-size:15px;color:var(--ink)}.org summary small{display:block;margin:4px 0 0 32px}
+.portrait{width:48px;height:48px;object-fit:cover;object-position:center 30%;border-radius:50%;border:2px solid var(--c)}
+.signal{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c,#f6cc75);margin-right:7px;box-shadow:0 0 9px currentColor}
+.signal.dormant{background:#717c74;box-shadow:none}.signal.done,.signal.ready{background:#65c780;box-shadow:none}
+.person{justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);margin-top:9px;overflow-wrap:anywhere;font-size:14px}
+.person button{font-size:11px;padding:5px;min-height:32px}
+@media(max-width:620px){.rh{flex-wrap:wrap}.rh b{font-size:15px}.portrait{width:36px;height:36px}}
 </style></head><body><div class="wrap">
 <div class="gh"><img src="/tree.jpg" alt=""><div><div class="wm">ROOTCORE</div><div class="ws">FOUR ROOTS AI · GATEWAY · <span id="ver"></span></div></div>
  <div class="pills" id="pills"></div></div>
@@ -80,7 +93,7 @@ label:has(input:checked){color:var(--gold)}
   <small style="margin-top:10px">APPROVALS</small><p><span id="pending"></span> External actions stay in review.</p>
   <small>ROOTWORKS</small><div id="works"></div><h3>Live activity</h3><div id="timeline"></div></div>
 </div>
-</section><div class="foot">FOUR ROOTS. ONE VISION. ONE LEGACY.</div></div>
+</section><div class="foot">FOUR ROOTS. ONE VISION. ONE LEGACY.<br>Character art made with AI for Four Roots</div></div>
 <script>
 const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let lastMsg=-1, st=null; const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
@@ -91,7 +104,7 @@ async function tick(){
   $('#pills').innerHTML=`<span class="${m.local.up?'ok':'off'}">● Local model ${m.local.up?'awake':'sleeping'}</span><span class="${m.chatgpt.connected?'ok':'off'}">${m.chatgpt.connected?'● ChatGPT connected':'○ ChatGPT not connected'}</span><span>Queue ${st.queue}</span><span>Memory ${st.memory}</span>`;
   $('#roots').innerHTML=Object.entries(st.roots).map(([k,r])=>{
     const busy=!['idle','done'].includes(r.state);
-    return `<div class="rc ${busy?'busy':''} ${r.awake?'':'asleep'}" style="--c:${r.colour}"><div class="rh"><b>${r.name.toUpperCase()}</b><small>${r.role}</small></div>
+    return `<div class="rc ${busy?'busy':''} ${r.awake?'':'asleep'}" style="--c:${r.colour}"><div class="rh"><img class="portrait" src="/assets/roots/${k}.jpg" alt=""><b>${r.name.toUpperCase()}</b><small>${r.role}</small></div>
     <div class="rw ${busy?'':'idle'}">${busy?'<span class="dots"><i></i><i></i><i></i></span>':(r.state=='done'?'✓':'●')} ${esc(r.word)}</div>
     <p>${r.awake?(busy?'On job '+r.job+' · '+r.for+'s':(r.state=='done'?'Just finished':'Ready for a goal')):'Planned for v0.2'}</p><div class="pb"><b style="${r.state=='done'?'width:100%':''}"></b></div></div>`}).join('');
   $('#models').innerHTML=['main','backup'].map(k=>'<div class="row">'+k+'<b>'+esc(st.profile?.[k]||(k==='backup'?'None':st.profile?.enabled?.length?'Local discovery':'Offline template'))+'</b></div>').join('');

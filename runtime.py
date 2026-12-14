@@ -50,7 +50,7 @@ def spawn(g,jid,agent,task,team,profile):
         candidates=[(k,v) for k,v in team.items() if k.endswith('-worker')]
     if not candidates:
         return 'No worker available'
-    child,role=candidates[0]
+    child,role=next(((k,v) for k,v in candidates if v.get('enabled',True)),candidates[0])
     def run():
         g.LIVE[child]=dict(state='working',word=role['words']['working'],since=time.time(),job=jid)
         try:
@@ -168,6 +168,8 @@ def turn(g,job,role,p,say):
             "Allowed tools: "+json.dumps([x for x in policy['tools'] if x!='spawn'])+
             " Profile: "+json.dumps({k:p.get(k) for k in ('company','goal','units')})+
             " Method: "+genes['prompt']+' · '+genes['format']+' '+json.dumps(skills))
+    if role.get('skills'):
+        system+=' Specialisms: '+', '.join(role['skills'])
     if agent=='titan':
         template=(s.BASE/'roots/titan.md').read_text(encoding='utf8')
         system+=' '+template.format(**{k:json.dumps(p.get(k) or 'owner') for k in ('company','owner','goal')})

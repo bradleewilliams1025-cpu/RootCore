@@ -68,7 +68,9 @@ def clean(raw, final=False):
         if len(hours)!=2 or not all(re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d', x) for x in hours):
             raise ValueError()
         p['channels'][name] = dict(quiet=hours, agents=string(rule,'agents','Titan'), enabled=bool(rule.get('enabled')))
-    p['simple'] = bool(raw.get('simple'))
+    p['full'] = bool(raw.get('full'))
+    p['active_workers'] = sorted(set(k for k in raw.get('active_workers',[]) if k in WORKERS)) if p['full'] else []
+    p['simple'] = bool(raw.get('simple')) and not p['full']
     p['departments'] = [x.stem for x in sorted((BASE/'seedbank').glob('*.json'))
                         if x.stem in raw.get('departments', [])]
     units = raw.get('units', [])
@@ -95,6 +97,44 @@ def clean(raw, final=False):
     return p
 
 
+# Six departments per executive. Each row supplies a distinct specialism.
+DEPARTMENTS = {
+    'titan': {'strategy':'scenario planning','partnerships':'partner evaluation',
+              'product':'product discovery','governance':'policy review',
+              'innovation':'experiment design','communications':'public messaging'},
+    'oak': {'content':'editorial planning','outreach':'prospect research',
+            'support':'customer triage','people':'team onboarding',
+            'logistics':'delivery planning','quality':'service checks'},
+    'forge': {'store':'merchandising','research':'evidence review',
+              'engineering':'software design','infrastructure':'capacity planning',
+              'data':'data analysis','design':'interface design'},
+    'sage': {'finance':'budget planning','accounting':'ledger review',
+             'procurement':'supplier comparison','pricing':'price analysis',
+             'forecasting':'demand forecasting','risk':'risk assessment'},
+}
+SPECIALISTS = [('Scout','researcher','collect evidence'),('Planner','planner','sequence tasks'),
+               ('Maker','writer','draft deliverables'),('Checker','reviewer','verify claims'),
+               ('Reporter','analyst','summarise findings')]
+WORKERS = {dept+'-'+title.lower()+'-worker' for group in DEPARTMENTS.values()
+           for dept in group for title,_,_ in SPECIALISTS}
+
+
+def company(team,p,add):
+    for root,group in DEPARTMENTS.items():
+        for dept,focus in group.items():
+            seed = load(BASE/'seedbank'/(dept+'.json'),{})
+            add(dept,dept.title(),seed.get('leader',dept.title()+' director'),root,root)
+            team[dept].update(kind='department',skills=[focus,'delegation'],schedule='none')
+            for title,role,method in SPECIALISTS:
+                key = dept+'-'+title.lower()+'-worker'
+                add(key,dept.title()+' '+title,dept.title()+' '+role,root,dept)
+                enabled = key in p.get('active_workers',[])
+                team[key].update(kind='worker',skills=[focus,method,'goal-planning'],
+                                 schedule='light',enabled=enabled,model=p['main'] or 'offline',
+                                 words=dict(ROOTS[root]['words'],working=method.capitalize()+'…',
+                                            idle='Ready' if enabled else 'Dormant'))
+
+
 def plan(p):
     team = {}
     def add(key, name, role, root, parent, unit=''):
@@ -107,6 +147,9 @@ def plan(p):
         add(key, r['name'], r['role'], key, '' if key == 'titan' else 'titan')
     for i, b in enumerate(p['units'], 1):
         add(f'unit-{i}', b['lead'] or f"Cedar {i}", 'Unit lead', 'oak', 'oak', b['name'])
+    if p.get('full'):
+        company(team,p,add)
+        return team
     for path in sorted((BASE/'seedbank').glob('*.json')):
         seed = load(path)
         selected = path.stem in p.get('departments', [])
@@ -133,10 +176,14 @@ def build(p, keep_draft=False):
     for key in set(old) - team.keys():
         if re.fullmatch('[a-z0-9-]+', key):
             (TEAM/(key+'.json')).unlink(missing_ok=True)
-    save(SCHEDULES, dict(members=list(team), minutes=INTERVAL[p['schedule']],
+    minutes = INTERVAL[p['schedule']]
+    if p.get('full') and p['active_workers']:
+        minutes = minutes or INTERVAL['light']
+    save(SCHEDULES, dict(members=list(team), minutes=minutes,
                          quiet=[p['from'], p['until']], heavy=1, jobs=[
                              dict(root=k, task=f"Draft one practical next step as {r['role']} for {r['unit'] or p['company']}.")
-                             for k, r in team.items() if k not in ROOTS]))
+                             for k, r in team.items() if k not in ROOTS and
+                             (not p.get('full') or r.get('enabled') or (r['unit'] and p['schedule']!='none'))]))
     save(PROFILE, p)
     if not keep_draft:
         DRAFT.unlink(missing_ok=True)

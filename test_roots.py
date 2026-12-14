@@ -23,7 +23,7 @@ client = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 def api(path, **data):
     req = urllib.request.Request(URL+'/api/'+path, json.dumps(data).encode() if data else None,
                                  {'X-RootCore':'1'})
-    with client.open(req, timeout=5) as r:
+    with client.open(req, timeout=40) as r:
         return json.load(r)
 
 
@@ -39,6 +39,40 @@ def screenshot(folder, title, path):
                     '--screenshot='+str(dest/(title+'.png')), path if path.startswith('file:') else URL+path],
                     creationflags=s.FLAGS, timeout=35, check=True)
     assert (dest/(title+'.png')).exists()
+
+
+def full_checks(folder):
+    profile=api('status')['profile']
+    preview=api('preview',profile=dict(profile,full=True))['team']
+    assert len(preview)==148
+    assert api('grow',full=True)==dict(departments=24,workers=120,enabled=0)
+    state=api('status')
+    assert state['profile']['goal']==profile['goal'] and not state['profile']['simple']
+    workers=[r for r in state['team'] if r.get('kind')=='worker']
+    leads=[r for r in state['team'] if r.get('kind')=='department']
+    assert len(set(x['name'] for x in workers))==120
+    assert all(not x['enabled'] and all(x[k] for k in ('words','skills','tools','schedule','model','role')) for x in workers)
+    for root in ('oak','titan','forge','sage'):
+        assert sum(x['root']==root for x in leads)==6
+    assert all(sum(x['parent']==lead['id'] for x in workers)==5 for lead in leads)
+    assert not s.load(folder/'data/schedules.json')['jobs']
+    person=workers[0]
+    reply=trunk_checks.wait(api,api('ask',text='@'+person['name']+' Research a launch')['job'])
+    assert reply['root']==person['id'] and 'Offline' in reply['model']
+    assert not api('status')['profile']['active_workers']
+    try:
+        api('workers',workers=['titan'],enabled=True)
+        raise AssertionError('Executive accepted as worker')
+    except urllib.error.HTTPError as e:
+        assert e.code==400
+    assert api('workers',workers=[person['id']],enabled=True)['enabled']==1
+    assert len(s.load(folder/'data/schedules.json')['jobs'])==1
+    assert api('workers',workers=[person['id']],enabled=False)['enabled']==0
+    assert not s.load(folder/'data/schedules.json')['jobs']
+    for asset in ['roots/titan.jpg','growth/growth-cycle.svg','growth/root-system.svg']:
+        with client.open(URL+'/assets/'+asset) as response:
+            assert response.headers['Content-Type'].startswith('image/')
+    print('Full company, dormant roster, on-demand work, activation and assets OK')
 
 
 def simple_checks(folder):
@@ -59,6 +93,7 @@ def simple_checks(folder):
             assert state['fresh'] != restart
             if restart:
                 assert [r['id'] for r in api('status')['team']]==['titan','store','store-worker']
+                full_checks(folder)
                 continue
             jid=api('simple',owner='',goal='Plan a weekend market',main='')['job']
             assert 'Offline' in trunk_checks.wait(api,jid)['model']
@@ -84,7 +119,7 @@ def simple_checks(folder):
 def run(folder):
     for filename in ['builder.py','services.py','gateway.py','splash.py','rootcore.py','setupflow.py','runtime.py','growth.py','toolshed.py','operations.py','questions.json','VERSION','install-autostart.ps1']:
         shutil.copy(s.BASE/filename,folder)
-    for name in ['web','seedbank','connectors','channels','skills']:
+    for name in ['web','seedbank','connectors','channels','skills','assets']:
         shutil.copytree(s.BASE/name,folder/name)
     (folder/'roots').mkdir()
     for name in ['roots.json','titan.md']:

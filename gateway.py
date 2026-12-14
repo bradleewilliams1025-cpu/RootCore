@@ -164,7 +164,10 @@ def worker():
             work = claim()
             if work:
                 perform(*work)
-        if not work:
+        if work:
+            # Let pending schedule controls and backups take IO between jobs.
+            time.sleep(.01)
+        else:
             WAKE.wait(2)
             WAKE.clear()
 
@@ -246,6 +249,33 @@ def post(path, data):
         return setupflow.fields(data['profile'],data['step'],FOUND)
     if path == 'detect':
         return detect()
+    if path in ('grow','workers'):
+        with IO, LOCK, db() as c:
+            p = s.load(b.PROFILE,dict(company='My company',demo=False,channels={'web':{'enabled':True}}))
+            if b.DRAFT.exists() and path=='grow':
+                raise ValueError('Finish saved setup first.')
+            if path=='grow':
+                p.update(full=True,simple=False)
+            else:
+                if not p.get('full') or type(data['enabled']) is not bool:
+                    raise ValueError()
+                keys = set(data['workers'])
+                if not keys or not keys <= b.WORKERS:
+                    raise ValueError()
+                active = set(p.get('active_workers',[]))
+                p['active_workers'] = sorted(active | keys if data['enabled'] else active - keys)
+                c.execute("DELETE FROM timers WHERE root IN ("+','.join('?' for _ in keys)+")",tuple(keys))
+                if not data['enabled']:
+                    c.executemany("UPDATE jobs SET status='cancelled' WHERE kind='scheduled' AND status='queued' AND root=?",[(k,) for k in keys])
+            p = b.clean(p,True)
+            TEAM = b.build(p,keep_draft=True)
+            if b.DRAFT.exists():
+                draft=s.load(b.DRAFT)
+                draft['profile']['active_workers']=p['active_workers']
+                s.save(b.DRAFT,draft)
+            WAKE.set()
+            return dict(departments=sum(r.get('kind')=='department' for r in TEAM.values()),
+                        workers=len(b.WORKERS), enabled=len(p['active_workers']))
     if path == 'simple':
         with LOCK, db() as c:
             if b.PROFILE.exists() or b.DRAFT.exists():
@@ -426,6 +456,10 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Location', '/setup')
             self.end_headers()
             return
+        if path in {f'/assets/roots/{k}.jpg' for k in b.ROOTS}:
+            return self.send(200,(s.BASE/path[1:]).read_bytes(),'image/jpeg')
+        if path in {'/assets/growth/'+k+'.svg' for k in ('growth-cycle','growth-cycle-animated','seed-to-forest','growth-rings','root-system')}:
+            return self.send(200,(s.BASE/path[1:]).read_bytes(),'image/svg+xml')
         if path in ('/manifest.webmanifest','/sw.js'):
             return self.send(200,(s.BASE/'web'/path[1:]).read_bytes(),'text/javascript' if path.endswith('.js') else 'application/manifest+json')
         if path in ('/', '/setup', '/index.html', '/tree.jpg', '/roots.js'):

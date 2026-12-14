@@ -121,6 +121,11 @@ def simple():
     open_page('/')
 
 
+def grow():
+    result=api('grow',full=True)
+    print(result['departments'],'departments ·',result['workers'],'workers ·',result['enabled'],'scheduled ·',URL+'/#team')
+
+
 def setup():
     print(splash.ansi())
     mode=choice('Set up here in the terminal, or open the setup page in your browser?',
@@ -134,8 +139,12 @@ def setup():
         return
     config=api('setup')
     if config.get('fresh'):
-        doors=['Start simple (recommended)','Build my company']
-        if choice('How would you like to begin?',doors,doors[0])==doors[0]:
+        doors=['Start simple (recommended)','Build my company','Full company']
+        door=choice('How would you like to begin?',doors,doors[0])
+        if door==doors[2]:
+            grow()
+            return open_page('/#team')
+        if door==doors[0]:
             return simple()
     q=config['questions']
     p=dict({'shape':'Company','units':[]},**config['profile'])
@@ -196,9 +205,15 @@ def main():
     if sys.stdout:
         sys.stdout.reconfigure(encoding='utf8')
     parser=argparse.ArgumentParser(prog='rootcore')
-    parser.add_argument('command',choices='start stop status ask setup doctor skills'.split())
+    parser.add_argument('command',choices='start stop status ask setup doctor skills grow'.split())
     parser.add_argument('args',nargs='*')
+    parser.add_argument('--full',action='store_true')
     args=parser.parse_args()
+    if args.full != (args.command=='grow'):
+        parser.error('Use grow --full')
+    if args.command=='grow':
+        start()
+        return grow()
     if args.command=='setup':
         return setup()
     if args.command=='start':

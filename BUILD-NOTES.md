@@ -2,6 +2,14 @@
 
 14 December 2026
 
+## Brief 4 · Full company and showcase
+
+- Added Full company to first run, the company wizard and the grow --full CLI. Four executives, 24 departments and 120 individually addressed worker definitions. The Team tab supports filtering, grouping, collapse, live indicators and schedule controls.
+- Added the supplied portraits and concept art, five original SVGs, a four-column gallery, refreshed screenshots and the origin story. The Canopy is a roadmap concept. The current dashboard and org chart are actual captures.
+- [Ten-minute proof](docs/proof-full-company.md) covers the offline light schedule, process memory, visible windows and job accounting. The separate two-minute stress schedule fell behind. A short yield was added between jobs and the monitor no longer waits on the job lock for its final read.
+- Expanded tests cover full preview, conversion from a small team, department and worker counts, dormant and direct work, activation, pausing, rejected IDs and served artwork. The clean Windows suite passed. Team grouping, filtering, collapse state and live rendering were also checked with synthetic UI state. The release allowlist includes all new public assets, this report and the proof harness.
+- Retained the existing alpha version. No live gateway restart, production migration or external publication. Use the public ZIP for sharing. The working installation contains private data and development history.
+
 ## Brief 3
 
 - Start simple opens Titan chat from either client. Name is optional. The goal becomes the first queued message. Local discovery ranks first-listed models using size tags and RAM, with signed-in Codex and offline planning as options. This is a heuristic. No model is installed.

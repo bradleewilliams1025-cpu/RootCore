@@ -18,6 +18,9 @@ web/trunk.js web/manifest.webmanifest web/sw.js web/tree.jpg
 """.split()
 FILES += ['channels/'+x+'.py' for x in '__init__ discord email matrix signal slack sms teams telegram whatsapp'.split()]
 FILES += ['seedbank/'+x+'.json' for x in 'content finance outreach research store support'.split()]
+FILES += ['assets/roots/'+k+'.jpg' for k in ('titan','oak','forge','sage')]
+FILES += ['assets/growth/'+k+'.svg' for k in ('seed-to-forest','growth-rings','root-system','growth-cycle','growth-cycle-animated')]
+FILES += ['assets/canopy-map.jpg','assets/full-company.png','docs/proof-full-company.md','proof.py','.gitattributes']
 RULES = {
     'email': rb'[\w.+-]+@[\w.-]+\.[a-z]{2,}',
     'long token': rb'[a-z0-9_-]{32,}|[a-z0-9+/]{40,}={0,2}',
@@ -31,7 +34,7 @@ def scan(files):
     failures = []
     for name, data in files.items():
         # Standard JPEG AC Huffman symbols in the project emblem.
-        if name == 'web/tree.jpg':
+        if name.endswith('.jpg'):
             symbols = b'CDEFGHIJSTUVWXYZ' + b'cdefghijstuvwxyz'
             for offset in (288, 505):
                 if data[offset:offset+32] == symbols:
